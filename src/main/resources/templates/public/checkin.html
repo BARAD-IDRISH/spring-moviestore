@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check-in</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container narrow">
+  <section class="payment-panel">
+    <h1>Check-in Completed</h1>
+    <p class="panel-subtitle">Your ticket check-in is recorded successfully.</p>
+    <section class="card payment-summary">
+      <div class="summary-grid">
+        <p><strong>Reservation:</strong> <span th:text="${reservation.id}"></span></p>
+        <p><strong>User:</strong> <span th:text="${reservation.user.username}"></span></p>
+        <p><strong>Movie:</strong> <span th:text="${reservation.showtime.movie.title}"></span></p>
+        <p><strong>Cinema:</strong> <span th:text="${reservation.showtime.cinema.name}"></span></p>
+        <p><strong>Screen:</strong> <span th:text="${reservation.showtime.screen != null ? reservation.showtime.screen.name : 'TBA'}"></span></p>
+        <p><strong>Date/Time:</strong> <span th:text="${reservation.showDate}"></span> <span th:text="${reservation.showtime.startAt}"></span></p>
+      </div>
+    </section>
+  </section>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+</body>
+</html>
+

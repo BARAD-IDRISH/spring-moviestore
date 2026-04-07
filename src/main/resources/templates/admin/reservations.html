@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Reservations</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <h1>Reservations</h1>
+  <div th:if="${param.success}" class="alert success">
+    <strong>Success:</strong>
+    <span th:if="${param.success[0] == 'reservationDeleted'}">Reservation deleted successfully.</span>
+    <span th:unless="${param.success[0] == 'reservationDeleted'}" th:text="${param.success[0]}"></span>
+  </div>
+  <div th:if="${param.error}" class="alert error">
+    <strong>Error:</strong>
+    <span th:if="${param.error[0] == 'reservationNotFound'}">The selected reservation could not be found.</span>
+    <span th:if="${param.error[0] == 'cinemaForbidden'}">You do not have permission to manage reservations for that cinema.</span>
+    <span th:if="${param.error[0] == 'invalidRoute'}">That reservation action has invalid or missing parameters.</span>
+    <span th:if="${param.error[0] == 'routeNotFound'}">That admin reservations page does not exist.</span>
+    <span th:unless="${param.error[0] == 'reservationNotFound' or param.error[0] == 'cinemaForbidden' or param.error[0] == 'invalidRoute' or param.error[0] == 'routeNotFound'}" th:text="${param.error[0]}"></span>
+  </div>
+  <div class="table-responsive">
+    <table class="table"><thead><tr><th>ID</th><th>User</th><th>Movie</th><th>Cinema</th><th>Screen</th><th>Date</th><th>Seats</th><th>Total</th><th>Paid</th><th></th></tr></thead><tbody>
+    <tr th:each="r : ${reservations}">
+      <td th:text="${r.id}"></td><td th:text="${r.user.username}"></td><td th:text="${r.showtime.movie.title}"></td><td th:text="${r.showtime.cinema.name}"></td>
+      <td th:text="${r.showtime.screen != null ? r.showtime.screen.name : 'TBA'}"></td>
+      <td th:text="${r.showDate + ' ' + r.showtime.startAt}"></td><td th:text="${r.seatLabels}"></td><td th:text="${r.total}"></td>
+      <td th:text="${r.paid ? 'Yes' : 'No'}"></td>
+      <td><form method="post" th:action="@{/admin/reservations/{id}/delete(id=${r.id})}"><button class="btn danger" type="submit" style="padding: 0.4rem 0.8rem;">Delete</button></form></td>
+    </tr>
+    </tbody></table>
+  </div>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+</body>
+</html>

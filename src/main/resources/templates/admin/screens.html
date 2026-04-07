@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Screens</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <h1>Screens</h1>
+  <div th:if="${param.success}" class="alert success">
+    <strong>Success:</strong>
+    <span th:if="${param.success[0] == 'screenCreated'}">Screen added successfully.</span>
+    <span th:if="${param.success[0] == 'screenDeleted'}">Screen deleted successfully.</span>
+    <span th:unless="${param.success[0] == 'screenCreated' or param.success[0] == 'screenDeleted'}" th:text="${param.success[0]}"></span>
+  </div>
+  <div th:if="${param.error}" class="alert error">
+    <strong>Error:</strong>
+    <span th:if="${param.error[0] == 'cinemaNotFound'}">The selected cinema could not be found.</span>
+    <span th:if="${param.error[0] == 'cinemaForbidden'}">You do not have permission to manage screens for that cinema.</span>
+    <span th:if="${param.error[0] == 'screenNotFound'}">The selected screen could not be found.</span>
+    <span th:if="${param.error[0] == 'screenDeleteFailed'}">Screen could not be deleted because it is still used by showtimes or other related records.</span>
+    <span th:if="${param.error[0] == 'invalidRoute'}">That screen action has invalid or missing parameters.</span>
+    <span th:if="${param.error[0] == 'routeNotFound'}">That admin screens page does not exist.</span>
+    <span th:unless="${param.error[0] == 'cinemaNotFound' or param.error[0] == 'cinemaForbidden' or param.error[0] == 'screenNotFound' or param.error[0] == 'screenDeleteFailed' or param.error[0] == 'invalidRoute' or param.error[0] == 'routeNotFound'}" th:text="${param.error[0]}"></span>
+  </div>
+  <div class="card" style="margin-bottom: 2rem;">
+    <form method="post" action="/admin/screens" class="form grid-2" style="margin-bottom: 0;">
+      <label>Screen Name
+        <input name="name" placeholder="Screen name (e.g. Screen 1)" required>
+      </label>
+      <label>Rows
+        <input name="rowsCount" type="number" placeholder="Rows" required>
+      </label>
+      <label>Columns
+        <input name="colsCount" type="number" placeholder="Columns" required>
+      </label>
+      <label>Premium Rows/Seats
+        <input name="premiumSeats" placeholder="e.g. A-B or A1-A10">
+      </label>
+      <label>Gold Rows/Seats
+        <input name="goldSeats" placeholder="e.g. C-D or C1-C10">
+      </label>
+      <label>Silver Rows/Seats
+        <input name="silverSeats" placeholder="e.g. E-H or E1-H10">
+      </label>
+      <label>Cinema
+        <select name="cinemaId" required>
+          <option value="">Cinema</option>
+          <option th:each="c : ${cinemas}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+      </label>
+      <button class="btn" type="submit" style="grid-column: 1 / -1;">Add Screen</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table"><thead><tr><th>Cinema</th><th>Screen</th><th>Seats</th><th>Premium</th><th>Gold</th><th>Silver</th><th></th></tr></thead><tbody>
+    <tr th:each="s : ${screens}">
+      <td th:text="${s.cinema.name}"></td>
+      <td th:text="${s.name}"></td>
+      <td th:text="${s.rowsCount + ' x ' + s.colsCount}"></td>
+      <td th:text="${s.premiumSeats != null && !#strings.isEmpty(s.premiumSeats) ? s.premiumSeats : '-'}"></td>
+      <td th:text="${s.goldSeats != null && !#strings.isEmpty(s.goldSeats) ? s.goldSeats : '-'}"></td>
+      <td th:text="${s.silverSeats != null && !#strings.isEmpty(s.silverSeats) ? s.silverSeats : '-'}"></td>
+      <td><form method="post" th:action="@{/admin/screens/{id}/delete(id=${s.id})}"><button class="btn danger" type="submit" style="padding: 0.4rem 0.8rem;">Delete</button></form></td>
+    </tr>
+    </tbody></table>
+  </div>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+</body>
+</html>

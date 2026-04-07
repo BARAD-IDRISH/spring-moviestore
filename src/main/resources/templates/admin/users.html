@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Users</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <h1>Users (Superadmin)</h1>
+  <div th:if="${param.success}" class="alert success">
+    <strong>Success:</strong>
+    <span th:if="${param.success[0] == 'userUpdated'}">User role updated successfully.</span>
+    <span th:if="${param.success[0] == 'userDeleted'}">User deleted successfully.</span>
+    <span th:if="${param.success[0] == 'Sensitive action cancelled.'}">Sensitive action cancelled.</span>
+    <span th:unless="${param.success[0] == 'userUpdated' or param.success[0] == 'userDeleted' or param.success[0] == 'Sensitive action cancelled.'}" th:text="${param.success[0]}"></span>
+  </div>
+  <div th:if="${param.error}" class="alert error">
+    <strong>Error:</strong>
+    <span th:if="${param.error[0] == 'userNotFound'}">The selected user could not be found.</span>
+    <span th:if="${param.error[0] == 'invalidRoute'}">That user-management action has invalid or missing parameters.</span>
+    <span th:if="${param.error[0] == 'routeNotFound'}">That admin users page does not exist.</span>
+    <span th:if="${param.error[0] == 'accessDenied'}">You do not have permission to manage users.</span>
+    <span th:unless="${param.error[0] == 'userNotFound' or param.error[0] == 'invalidRoute' or param.error[0] == 'routeNotFound' or param.error[0] == 'accessDenied'}" th:text="${param.error[0]}"></span>
+  </div>
+  <p class="text-muted" style="margin-bottom: 1rem;">
+    Assigning a new <strong>SUPERADMIN</strong>, removing the <strong>SUPERADMIN</strong> role, or deleting any user requires OTP verification sent to the SMTP mailbox:
+    <strong th:text="${smtpMailbox}"></strong>
+  </p>
+  <div class="table-responsive">
+    <table class="table"><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Change role</th><th>Delete</th></tr></thead><tbody>
+    <tr th:each="u : ${users}">
+      <td th:text="${u.name}"></td><td th:text="${u.username}"></td><td th:text="${u.email}"></td><td th:text="${u.role}"></td>
+      <td>
+        <form method="post" th:action="@{/admin/users/{id}/role(id=${u.id})}" class="inline-form" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <select name="role" style="width: auto; padding: 0.4rem 2rem 0.4rem 0.8rem;">
+            <option value="GUEST" th:selected="${u.role.name() == 'GUEST'}">GUEST</option>
+            <option value="ADMIN" th:selected="${u.role.name() == 'ADMIN'}">ADMIN</option>
+            <option value="SUPERADMIN" th:selected="${u.role.name() == 'SUPERADMIN'}">SUPERADMIN</option>
+          </select>
+          <button class="btn" type="submit" style="padding: 0.4rem 0.8rem;">Update</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" th:action="@{/admin/users/{id}/delete(id=${u.id})}">
+          <button class="btn danger" type="submit" style="padding: 0.4rem 0.8rem;"
+                  th:disabled="${currentUser != null and currentUser.id == u.id}"
+                  th:title="${currentUser != null and currentUser.id == u.id} ? 'You cannot delete your own account.' : 'Delete user'">Delete</button>
+        </form>
+      </td>
+    </tr>
+    </tbody></table>
+  </div>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+</body>
+</html>

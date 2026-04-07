@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Movies</title><link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <h1>Movies</h1>
+  <div id="movieDeleteInlineError" class="alert error" style="display: none;">
+    <strong>Failed:</strong>
+    <span id="movieDeleteInlineErrorText">This movie cannot be deleted because it still has active showtimes. Remove its showtimes first, then try again.</span>
+  </div>
+  <div th:if="${error}" class="alert error">
+    <strong>Failed:</strong> <span th:text="${error}"></span>
+  </div>
+  <div th:if="${success}" class="alert success">
+    <strong>Success:</strong> <span th:text="${success}"></span>
+  </div>
+  <div th:if="${param.error}" class="alert error">
+    <strong>Failed:</strong>
+    <span th:if="${param.error[0] == 'invalidDate'}">Release date or end date is invalid.</span>
+    <span th:if="${param.error[0] == 'invalidDuration'}">Duration must be 1 minute or more.</span>
+    <span th:if="${param.error[0] == 'movieCreateFailed'}">Movie creation is still using the old server code. Restart the app, then try again.</span>
+    <span th:if="${param.error[0] == 'movieNotFound'}">The selected movie could not be found.</span>
+    <span th:if="${param.error[0] == 'movieHasShowtimes'}">This movie cannot be deleted because it still has active showtimes. Remove its showtimes first, then try again.</span>
+    <span th:if="${param.error[0] == 'movieDeleteFailed'}">This movie could not be deleted because it is still linked to showtimes or reservations.</span>
+    <span th:if="${param.error[0] == 'invalidRoute'}">That movie action has invalid or missing parameters.</span>
+    <span th:if="${param.error[0] == 'routeNotFound'}">That admin movie page does not exist.</span>
+    <span th:unless="${param.error[0] == 'invalidDate' or param.error[0] == 'invalidDuration' or param.error[0] == 'movieCreateFailed' or param.error[0] == 'movieNotFound' or param.error[0] == 'movieHasShowtimes' or param.error[0] == 'movieDeleteFailed' or param.error[0] == 'invalidRoute' or param.error[0] == 'routeNotFound'}" th:text="${param.error[0]}"></span>
+  </div>
+  <div th:if="${param.success}" class="alert success">
+    <strong>Success:</strong>
+    <span th:if="${param.success[0] == 'movieCreated'}">Movie added successfully.</span>
+    <span th:if="${param.success[0] == 'movieDeleted'}">Movie deleted successfully.</span>
+    <span th:unless="${param.success[0] == 'movieCreated' or param.success[0] == 'movieDeleted'}" th:text="${param.success[0]}"></span>
+  </div>
+  <div class="card" style="margin-bottom: 2rem;">
+    <form method="post" action="/admin/movies" class="form grid-2" style="margin-bottom: 0;">
+      <label>Title
+        <input name="title" placeholder="Title" required>
+      </label>
+      <label>Language
+        <select name="language" required>
+          <option value="">Select Language</option>
+          <option value="Assamese">Assamese</option>
+          <option value="Bengali">Bengali</option>
+          <option value="Bodo">Bodo</option>
+          <option value="Dogri">Dogri</option>
+          <option value="English">English</option>
+          <option value="Gujarati">Gujarati</option>
+          <option value="Hindi">Hindi</option>
+          <option value="Kannada">Kannada</option>
+          <option value="Kashmiri">Kashmiri</option>
+          <option value="Konkani">Konkani</option>
+          <option value="Maithili">Maithili</option>
+          <option value="Malayalam">Malayalam</option>
+          <option value="Manipuri">Manipuri</option>
+          <option value="Marathi">Marathi</option>
+          <option value="Nepali">Nepali</option>
+          <option value="Odia">Odia</option>
+          <option value="Punjabi">Punjabi</option>
+          <option value="Sanskrit">Sanskrit</option>
+          <option value="Santali">Santali</option>
+          <option value="Sindhi">Sindhi</option>
+          <option value="Tamil">Tamil</option>
+          <option value="Telugu">Telugu</option>
+          <option value="Urdu">Urdu</option>
+        </select>
+      </label>
+      <label>Genre
+        <input name="genre" placeholder="Genre" required>
+      </label>
+      <label>Format
+        <select name="formatType" required>
+          <option value="">Select Format</option>
+          <option value="2D">2D</option>
+          <option value="3D">3D</option>
+        </select>
+      </label>
+      <label>Director
+        <input name="director" placeholder="Director" required>
+      </label>
+      <label>Cast
+        <input name="cast" placeholder="Cast" required>
+      </label>
+      <label>Duration
+        <input name="duration" type="number" placeholder="Duration" min="1" step="1" required>
+      </label>
+      <label>Release Date
+        <input name="releaseDate" type="date" required>
+      </label>
+      <label>End Date
+        <input name="endDate" type="date" required>
+      </label>
+      <label style="grid-column: 1 / -1;">Description
+        <textarea name="description" placeholder="Description" required></textarea>
+      </label>
+      <button class="btn" type="submit" style="grid-column: 1 / -1;">Add Movie</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Poster</th><th>Title</th><th>Genre</th><th>Format</th><th>Dates</th><th>Actions</th></tr></thead>
+      <tbody>
+      <tr th:each="movie : ${movies}"
+          th:attr="data-movie-title=${movie.title},data-movie-format=${movie.formatType}">
+        <td>
+          <img th:if="${movie.image}" th:src="${movie.image}" class="table-image" alt="poster"/>
+          <span th:unless="${movie.image}">No image</span>
+        </td>
+        <td th:text="${movie.title}"></td>
+        <td th:text="${movie.genre}"></td>
+        <td th:text="${movie.formatType}"></td>
+        <td><span th:text="${movie.releaseDate}"></span> - <span th:text="${movie.endDate}"></span></td>
+        <td>
+          <div class="movie-actions">
+          <form method="post" th:action="@{/admin/movies/{id}/image(id=${movie.id})}" enctype="multipart/form-data" class="inline-form movie-upload-form">
+            <input type="file" name="file" accept="image/*" required>
+            <button class="btn secondary" type="submit">Upload</button>
+          </form>
+          <form method="post"
+                th:action="@{/admin/movies/{id}/delete(id=${movie.id})}"
+                class="movie-delete-form"
+                th:attr="data-movie-title=${movie.title},data-movie-format=${movie.formatType}">
+            <button class="btn danger" type="submit">Delete</button>
+          </form>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+<script>
+  (() => {
+    const deleteForms = Array.from(document.querySelectorAll('.movie-delete-form'));
+    const inlineError = document.getElementById('movieDeleteInlineError');
+    const inlineErrorText = document.getElementById('movieDeleteInlineErrorText');
+
+    if (!deleteForms.length || !inlineError || !inlineErrorText) {
+      return;
+    }
+
+    const normalize = (value) => (value || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+
+    const buildMovieLabel = (title, formatType) => {
+      const normalizedTitle = (title || '').trim();
+      const normalizedFormat = (formatType || '').trim();
+      return normalizedFormat ? `${normalizedFormat} - ${normalizedTitle}` : normalizedTitle;
+    };
+
+    const showInlineError = (message) => {
+      inlineErrorText.textContent = message;
+      inlineError.style.display = 'flex';
+      inlineError.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const fetchShowtimeMovieLabels = async () => {
+      const response = await fetch('/admin/showtimes', {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        credentials: 'same-origin'
+      });
+
+      if (!response.ok) {
+        throw new Error('Unable to load showtimes');
+      }
+
+      const html = await response.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const cells = Array.from(doc.querySelectorAll('table tbody tr td:first-child'));
+      return new Set(cells.map((cell) => normalize(cell.textContent)));
+    };
+
+    deleteForms.forEach((form) => {
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const movieTitle = form.dataset.movieTitle || '';
+        const movieFormat = form.dataset.movieFormat || '';
+        const movieLabel = buildMovieLabel(movieTitle, movieFormat);
+
+        try {
+          const showtimeMovieLabels = await fetchShowtimeMovieLabels();
+          if (showtimeMovieLabels.has(normalize(movieLabel))) {
+            showInlineError(`${movieTitle} cannot be deleted because it still has active showtimes. Remove its showtimes from the Showtimes page first, then try again.`);
+            return;
+          }
+          form.submit();
+        } catch (error) {
+          console.warn('Movie delete precheck failed', error);
+          form.submit();
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>

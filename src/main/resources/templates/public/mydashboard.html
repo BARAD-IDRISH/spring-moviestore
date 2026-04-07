@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieStore | My Dashboard</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <h1>My Dashboard</h1>
+
+  <section class="dashboard-header">
+    <img th:if="${user.imageUrl}" th:src="${user.imageUrl}" class="dashboard-avatar" alt="Avatar"/>
+    <div th:unless="${user.imageUrl}" class="dashboard-avatar-placeholder">
+      <span th:text="${#strings.substring(user.username, 0, 1).toUpperCase()}">U</span>
+    </div>
+    
+    <div class="avatar-upload-group">
+      <h2>Profile Image</h2>
+      <form method="post" action="/profile/image" enctype="multipart/form-data" style="display: flex; gap: 1rem; align-items: center; margin: 0;">
+        <div class="upload-btn-proxy btn secondary">
+          <span>Choose Image</span>
+          <input type="file" name="file" accept="image/*" required onchange="this.previousElementSibling.textContent = this.files[0].name">
+        </div>
+        <button class="btn" type="submit">Upload</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="alert success" th:if="${param.profileUpdated}">Profile image updated.</div>
+  <div class="alert success" th:if="${param.invite}">Mail re-sent successfully.</div>
+  <div class="alert error" th:if="${param.inviteError}">Re-send failed: <span th:text="${param.inviteError}"></span></div>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; border: none;">My Reservations</h2>
+  </div>
+
+  <div class="alert success" th:if="${param.reserved}">Reservation completed successfully.</div>
+  <div class="alert success" th:if="${param.payment}">Payment confirmed successfully.</div>
+  <div class="alert error" th:if="${param.paymentError}">Payment error: <span th:text="${param.paymentError}"></span></div>
+  <div class="alert success" th:if="${param.checkin}">Check-in marked successfully.</div>
+
+  <div th:if="${#lists.isEmpty(reservations)}" class="text-muted" style="text-align: center; padding: 4rem 1rem; background: var(--bg-card); border-radius: 12px; border: 1px dashed var(--border-subtle);">
+    You have no reservations yet. <br><br>
+    <a href="/" class="btn" style="display: inline-block;">Browse Movies</a>
+  </div>
+
+  <div class="reservations-grid" th:unless="${#lists.isEmpty(reservations)}">
+    <div class="ticket-card" th:each="reservation : ${reservations}">
+      <div class="ticket-header">
+        <div>
+          <h3 class="ticket-title" th:text="${reservation.showtime.movie.title}"></h3>
+          <span class="ticket-id" th:text="'#' + ${reservation.id}"></span>
+        </div>
+        <span class="ticket-status status-paid">Paid</span>
+      </div>
+      
+      <div class="ticket-body">
+        <div class="ticket-info-block">
+          <span class="ticket-label">Date</span>
+          <span class="ticket-value" th:text="${reservation.showDate}"></span>
+        </div>
+        <div class="ticket-info-block">
+          <span class="ticket-label">Time</span>
+          <span class="ticket-value" th:text="${reservation.showtime.startAt}"></span>
+        </div>
+        <div class="ticket-info-block" style="grid-column: span 2;">
+          <span class="ticket-label">Cinema</span>
+          <span class="ticket-value" th:text="${reservation.showtime.cinema.name} + ' (' + ${reservation.showtime.screen != null ? reservation.showtime.screen.name : 'TBA'} + ')'"></span>
+        </div>
+        <div class="ticket-info-block ticket-seats">
+          <span class="ticket-label">Seats</span>
+          <span th:text="${reservation.seatLabels}"></span>
+        </div>
+      </div>
+
+      <div class="ticket-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span class="ticket-label">Total</span>
+          <strong class="text-accent" th:text="'Rs ' + ${reservation.total}"></strong>
+        </div>
+        <div class="ticket-btn-row">
+          <a th:if="${reservation.qrCodePath}" th:href="${reservation.qrCodePath}" target="_blank" class="btn secondary">QR Code</a>
+          <a class="btn" th:href="@{/checkin/{id}(id=${reservation.id})}" target="_blank">Check-in</a>
+        </div>
+        <form method="post" th:action="@{/reservations/{id}/invite(id=${reservation.id})}" style="margin-top: 0.5rem;">
+          <button class="btn secondary" type="submit" style="width: 100%; padding: 0.5rem; font-size: 0.8rem;">Re-send Mail</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+</body>
+</html>
+
+

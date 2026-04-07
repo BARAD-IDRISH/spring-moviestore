@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieStore | Movie</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <div class="movie-backdrop-container">
+    <img th:if="${movie.image}" th:src="${movie.image}" class="movie-backdrop-image" alt="backdrop" />
+  </div>
+
+  <div class="movie-details-layout">
+    <div class="movie-poster-section">
+      <img th:if="${movie.image}" th:src="${movie.image}" alt="poster" class="hero-poster"/>
+    </div>
+    <div class="movie-info-section relative-z">
+      <h1 class="movie-title-lg" th:text="${movie.title}">Movie</h1>
+      
+      <div class="meta-pills">
+        <span class="meta-pill highlight" th:text="${movie.duration} + ' mins'"></span>
+        <span class="meta-pill" th:text="${movie.genre}"></span>
+        <span class="meta-pill" th:text="${movie.language}"></span>
+      </div>
+
+      <div class="movie-info">
+        <p class="desc" th:text="${movie.description}"></p>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+          <p><strong>Director</strong> <span th:text="${movie.director}"></span></p>
+          <p><strong>Cast</strong> <span th:text="${movie.cast}"></span></p>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-bottom: 1.5rem; display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+        <h2>Showtimes<span class="text-accent">.</span></h2>
+        <div th:unless="${#lists.isEmpty(showtimes)}" style="display: flex; gap: 1rem; flex-wrap: wrap; width: min(34rem, 100%); margin-left: auto;">
+          <div style="flex: 1 1 14rem;">
+            <label for="movieCityFilter" style="display: block; margin-bottom: 0.5rem;">City</label>
+            <select id="movieCityFilter"
+                    th:attr="data-selected-city=${selectedCity != null ? #strings.toLowerCase(selectedCity) : ''}">
+              <option value="">All cities</option>
+            </select>
+          </div>
+          <div style="flex: 1 1 14rem;">
+            <label for="movieTimeSlotFilter" style="display: block; margin-bottom: 0.5rem;">Time Slot</label>
+            <select id="movieTimeSlotFilter">
+              <option value="">All times</option>
+              <option value="morning">Morning</option>
+              <option value="afternoon">Afternoon</option>
+              <option value="evening">Evening</option>
+              <option value="night">Night</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p class="alert error" th:if="${warning}" th:text="${warning}"></p>
+      <p class="text-muted" th:if="${#lists.isEmpty(showtimes)}">No showtimes available right now.</p>
+
+      <p class="text-muted" id="movieTimeSlotEmpty" th:unless="${#lists.isEmpty(showtimes)}" style="display: none;">No showtimes available for the selected time slot.</p>
+
+      <div class="showtime-cards" th:unless="${#lists.isEmpty(showtimes)}">
+        <div class="showtime-card"
+             th:each="showtime : ${showtimes}"
+             th:attr="data-time-slot=${showtime.startAt.hour < 6 or showtime.startAt.hour >= 21 ? 'night' : (showtime.startAt.hour < 12 ? 'morning' : (showtime.startAt.hour < 17 ? 'afternoon' : 'evening'))},data-city=${showtime.cinema != null && showtime.cinema.city != null ? #strings.toLowerCase(showtime.cinema.city) : ''}">
+          <div class="st-info">
+            <h3 th:text="${showtime.cinema != null ? showtime.cinema.name : 'TBA'}"></h3>
+            <p th:text="${(showtime.screen != null ? showtime.screen.name : 'TBA') + (showtime.cinema != null && showtime.cinema.city != null ? ' • ' + showtime.cinema.city : '')}"></p>
+          </div>
+          <div class="st-time">
+            <strong th:text="${showtime.startAt}"></strong>
+            <span th:text="${showtime.startDate} + ' - ' + ${showtime.endDate}"></span>
+          </div>
+          <div class="st-price" th:text="${showtime.premiumTicketPrice != null or showtime.goldTicketPrice != null or showtime.silverTicketPrice != null ? 'Seat pricing varies' : (showtime.ticketPrice != null ? '$' + showtime.ticketPrice : 'TBA')}"></div>
+          <div class="st-action">
+            <a class="btn flex-1"
+               style="font-size: 0.9rem; padding: 0.6rem 1rem;"
+               th:href="@{/book/{movieId}(movieId=${movie.id}, cinemaId=${showtime.cinema.id}, screenId=${showtime.screen.id}, city=${selectedCity}, time=${showtime.startAt}, timeSlot=${showtime.startAt.hour < 6 or showtime.startAt.hour >= 21 ? 'night' : (showtime.startAt.hour < 12 ? 'morning' : (showtime.startAt.hour < 17 ? 'afternoon' : 'evening'))})}">BOOK NOW</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+<script th:unless="${#lists.isEmpty(showtimes)}">
+  (() => {
+    const timeFilter = document.getElementById('movieTimeSlotFilter');
+    const cityFilter = document.getElementById('movieCityFilter');
+    const initialSelectedCity = (cityFilter.dataset.selectedCity || '').trim().toLowerCase();
+    const emptyState = document.getElementById('movieTimeSlotEmpty');
+    const cards = Array.from(document.querySelectorAll('.showtime-card[data-time-slot]'));
+    if (!timeFilter || !cityFilter || !emptyState || cards.length === 0) {
+      return;
+    }
+
+    const cities = Array.from(new Set(cards
+      .map((card) => card.dataset.city)
+      .filter((city) => city && city.trim().length > 0)))
+      .sort((left, right) => left.localeCompare(right));
+
+    cities.forEach((city) => {
+      const option = document.createElement('option');
+      option.value = city;
+      option.textContent = city.replace(/\b\w/g, (char) => char.toUpperCase());
+      cityFilter.appendChild(option);
+    });
+
+    if (initialSelectedCity && cities.includes(initialSelectedCity)) {
+      cityFilter.value = initialSelectedCity;
+    }
+
+
+    function applyShowtimeFilters() {
+      const selectedSlot = timeFilter.value;
+      const selectedCity = cityFilter.value;
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const matchesTime = !selectedSlot || card.dataset.timeSlot === selectedSlot;
+        const matchesCity = !selectedCity || card.dataset.city === selectedCity;
+        const matches = matchesTime && matchesCity;
+        card.style.display = matches ? '' : 'none';
+        if (matches) {
+          visibleCount += 1;
+        }
+      });
+
+      emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    timeFilter.addEventListener('change', applyShowtimeFilters);
+    cityFilter.addEventListener('change', applyShowtimeFilters);
+    applyShowtimeFilters();
+  })();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieStore | Booking</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container booking-page">
+  <div class="movie-backdrop-container" style="height: 40vh; min-height: 300px;">
+    <img th:if="${movie.image}" th:src="${movie.image}" class="movie-backdrop-image" alt="backdrop" />
+  </div>
+
+  <div class="booking-header container">
+    <h1>Book: <span th:text="${movie.title}" class="text-accent"></span></h1>
+  </div>
+
+  <div class="alert error" th:if="${param.loginRequired}" style="position: relative; z-index: 2;">Please login first, then book your seats.</div>
+  <div class="alert error" th:if="${error}" th:text="${error}" style="position: relative; z-index: 2;"></div>
+  <div class="alert error" th:if="${param.bookingError}" th:text="${param.bookingError}" style="position: relative; z-index: 2;"></div>
+
+  <section class="booking-shell" style="position: relative; z-index: 2; margin-top: -2rem;">
+    <form method="get" th:action="@{/book/{movieId}(movieId=${movie.id})}" class="booking-filter-form">
+      <div class="selection-bar">
+        <input type="hidden" name="movieId" th:value="${movie.id}">
+      <label>Cinema
+        <select name="cinemaId" id="cinemaId" required>
+          <option value="">Select cinema</option>
+            <option th:each="cinema : ${cinemas}"
+                    th:value="${cinema.id}"
+                    th:selected="${selectedCinemaId != null and selectedCinemaId == cinema.id}"
+                    th:text="${cinema.name + ' - ' + cinema.city}"></option>
+        </select>
+      </label>
+
+      <label>Screen
+        <select name="screenId" id="screenId" required>
+          <option value="">Select screen</option>
+            <option th:each="screen : ${screens}"
+                    th:value="${screen.id}"
+                    th:selected="${selectedScreenId != null and selectedScreenId == screen.id}"
+                    th:text="${screen.name}"></option>
+        </select>
+      </label>
+
+      <label>Date
+        <select name="date" id="showDate" required>
+          <option value="">Select date</option>
+            <option th:each="availableDate : ${availableDates}"
+                    th:value="${availableDate}"
+                    th:selected="${selectedDate != null and selectedDate.equals(availableDate)}"
+                    th:text="${availableDate}"></option>
+        </select>
+      </label>
+
+      <label>Time Slot
+        <select name="timeSlot" id="timeSlot">
+          <option value="">All times</option>
+          <option value="morning" th:selected="${selectedTimeSlot == 'morning'}">Morning</option>
+          <option value="afternoon" th:selected="${selectedTimeSlot == 'afternoon'}">Afternoon</option>
+          <option value="evening" th:selected="${selectedTimeSlot == 'evening'}">Evening</option>
+          <option value="night" th:selected="${selectedTimeSlot == 'night'}">Night</option>
+        </select>
+      </label>
+
+      <label>Time
+        <select name="time" id="showTime" required>
+          <option value="">Select time</option>
+            <option th:each="availableTime : ${availableTimes}"
+                    th:value="${availableTime}"
+                    th:selected="${selectedTime != null and selectedTime.equals(availableTime)}"
+                    th:text="${availableTime}"></option>
+        </select>
+      </label>
+      </div>
+      <div class="booking-filter-actions">
+        <button class="btn secondary" type="submit">Update Seats</button>
+      </div>
+    </form>
+
+    <section>
+      <h2 style="margin-top: 0; border-bottom: none;">Seat Selection</h2>
+      <p class="text-muted" th:if="${seatSelectionReady}" style="margin-bottom: 1rem;">Maximum 10 seats can be selected at one time.</p>
+      <div id="seatLimitModal" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); display: none; align-items: center; justify-content: center; z-index: 1200; padding: 1.5rem;">
+        <div style="width: min(100%, 26rem); background: linear-gradient(180deg, #181818 0%, #111111 100%); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 1.25rem; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); padding: 1.5rem;">
+          <h3 style="margin: 0 0 0.75rem; font-size: 1.35rem;">Seat limit reached</h3>
+          <p style="margin: 0; color: rgba(255, 255, 255, 0.78); line-height: 1.6;">You can select up to 10 seats at a time. Remove one seat before choosing another.</p>
+          <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+            <button type="button" id="seatLimitModalClose" class="btn">OK</button>
+          </div>
+        </div>
+      </div>
+      <div class="seat-legend">
+        <span class="legend-item"><span class="seat-dot available"></span> Available</span>
+        <span class="legend-item"><span class="seat-dot selected"></span> Selected</span>
+        <span class="legend-item"><span class="seat-dot taken"></span> Taken</span>
+      </div>
+      <div id="screen">SCREEN</div>
+      <form method="post" action="/book" class="booking-seat-form" th:if="${seatSelectionReady}">
+        <input type="hidden" name="movieId" th:value="${movie.id}">
+        <input type="hidden" name="cinemaId" th:value="${selectedCinemaId}">
+        <input type="hidden" name="screenId" th:value="${selectedScreenId}">
+        <input type="hidden" name="date" th:value="${selectedDate}">
+        <input type="hidden" name="time" th:value="${selectedTime}">
+
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div th:each="section : ${seatSections}">
+            <div style="text-align: center; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 0.25rem;"
+                 th:text="${section.label + ' : Rs ' + #numbers.formatDecimal(section.price, 1, 0)}"></div>
+            <div class="seat-grid" style="padding-top: 0; min-height: 0;">
+              <div class="seat-row" th:each="row : ${section.rows}">
+                <span class="seat-row-label" th:text="${row.label}"></span>
+                <th:block th:each="seat : ${row.seats}">
+                  <label class="seat-choice"
+                         th:classappend="${seat.taken} ? ' taken' : (${seat.selected} ? ' selected' : '')">
+                    <input type="checkbox" name="seat" th:value="${seat.label}" th:checked="${seat.selected}" th:disabled="${seat.taken}" th:attr="data-seat-price=${seat.price},data-seat-tier=${seat.tier}">
+                    <span class="seat-btn" th:text="${#strings.substring(seat.label, 1)}"></span>
+                  </label>
+                  <span th:if="${seat.aisleAfter}" class="aisle-gap"></span>
+                </th:block>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-summary-bar">
+          <p id="selectedSummary">
+            Selected seats:
+            <span th:text="${selectedSeatsSummary}"></span>
+          </p>
+          <p id="selectedTotal" style="margin: 0; font-weight: 600;">
+            Total:
+            <span th:text="${'Rs ' + #numbers.formatDecimal(selectedSeatsTotal, 1, 2)}"></span>
+          </p>
+          <button class="btn" type="submit">Confirm Reservation</button>
+        </div>
+      </form>
+      <div class="booking-placeholder" th:unless="${seatSelectionReady}">
+        Choose cinema, screen, date, and time, then click Update Seats to load the seat layout.
+      </div>
+    </section>
+  </section>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+<script th:if="${seatSelectionReady}">
+  (function () {
+    const maxSeats = 10;
+    const form = document.querySelector('.booking-seat-form');
+    if (!form) return;
+
+    const summary = document.querySelector('#selectedSummary span');
+    const total = document.querySelector('#selectedTotal span');
+    const checkboxes = Array.from(form.querySelectorAll('input[name="seat"]'));
+    const seatLimitModal = document.getElementById('seatLimitModal');
+    const seatLimitModalClose = document.getElementById('seatLimitModalClose');
+
+    function showSeatLimitModal() {
+      if (!seatLimitModal) {
+        return;
+      }
+      seatLimitModal.style.display = 'flex';
+      if (seatLimitModalClose) {
+        seatLimitModalClose.focus();
+      }
+    }
+
+    function hideSeatLimitModal() {
+      if (!seatLimitModal) {
+        return;
+      }
+      seatLimitModal.style.display = 'none';
+    }
+
+    function updateSelectedSeats() {
+      const selectedInputs = checkboxes
+        .filter((input) => input.checked && !input.disabled);
+      const selected = selectedInputs.map((input) => input.value);
+      const selectedTotal = selectedInputs.reduce((sum, input) => sum + Number(input.dataset.seatPrice || 0), 0);
+      summary.textContent = selected.length ? selected.join(', ') : 'none';
+      if (total) {
+        total.textContent = 'Rs ' + selectedTotal.toFixed(2);
+      }
+    }
+
+    checkboxes.forEach((input) => input.addEventListener('change', function () {
+      const selectedCount = checkboxes.filter((checkbox) => checkbox.checked && !checkbox.disabled).length;
+      if (selectedCount > maxSeats) {
+        input.checked = false;
+        showSeatLimitModal();
+      }
+      updateSelectedSeats();
+    }));
+
+    if (seatLimitModalClose) {
+      seatLimitModalClose.addEventListener('click', hideSeatLimitModal);
+    }
+    if (seatLimitModal) {
+      seatLimitModal.addEventListener('click', function (event) {
+        if (event.target === seatLimitModal) {
+          hideSeatLimitModal();
+        }
+      });
+    }
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        hideSeatLimitModal();
+      }
+    });
+
+    updateSelectedSeats();
+  })();
+</script>
+</body>
+</html>
+
+

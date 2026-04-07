@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieStore | Payment</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container payment-page">
+  <section class="payment-hero">
+    <p class="payment-eyebrow">Secure checkout</p>
+    <h1>Payment</h1>
+    <p class="panel-subtitle">Demo checkout only. No real transaction will be processed.</p>
+  </section>
+
+  <div class="alert error" th:if="${param.paymentError}" th:text="${param.paymentError}"></div>
+
+  <section class="payment-layout">
+    <section class="payment-summary-card">
+      <div class="payment-card-head">
+        <h2>Reservation Summary</h2>
+        <span class="payment-badge" th:text="${paymentBadgeText}">Awaiting Payment</span>
+      </div>
+
+      <div class="summary-grid">
+        <p><strong>Movie</strong><span th:text="${movieTitle}"></span></p>
+        <p><strong>Cinema</strong><span th:text="${cinemaName}"></span></p>
+        <p><strong>Screen</strong><span th:text="${screenName}"></span></p>
+        <p><strong>Date</strong><span th:text="${showDate}"></span></p>
+        <p><strong>Time</strong><span th:text="${showTime}"></span></p>
+        <p><strong>Seats</strong><span th:text="${seatLabels}"></span></p>
+      </div>
+
+      <div class="payment-total">
+        <strong>Total</strong>
+        <span th:text="'Rs ' + ${#numbers.formatDecimal(totalAmount, 1, 2)}"></span>
+      </div>
+    </section>
+
+    <section class="payment-form-card">
+      <div class="payment-card-head">
+        <h2>Card Details</h2>
+        <span class="payment-chip">Demo Visa</span>
+      </div>
+
+      <div class="payment-demo-card">
+        <div class="card-chip-container">
+          <div class="card-chip"></div>
+          <div class="card-contactless">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <strong>4242 4242 4242 4242</strong>
+        <div class="payment-demo-meta">
+          <div class="meta-group">
+            <span class="meta-label">Card Holder</span>
+            <span>JOHN DOE</span>
+          </div>
+          <div class="meta-group">
+            <span class="meta-label">Expires</span>
+            <span>12/30</span>
+          </div>
+        </div>
+        <span class="payment-demo-label">Demo Card</span>
+      </div>
+
+      <form method="post" th:action="${paymentConfirmAction}" class="form payment-form" id="paymentForm">
+        <input th:if="${paymentMode == 'checkout'}" type="hidden" name="movieId" th:value="${movieId}">
+        <input th:if="${paymentMode == 'checkout'}" type="hidden" name="cinemaId" th:value="${cinemaId}">
+        <input th:if="${paymentMode == 'checkout'}" type="hidden" name="screenId" th:value="${screenId}">
+        <input th:if="${paymentMode == 'checkout'}" type="hidden" name="date" th:value="${showDate}">
+        <input th:if="${paymentMode == 'checkout'}" type="hidden" name="time" th:value="${timeValue}">
+        <input th:if="${paymentMode == 'checkout'}" type="hidden" name="seatLabels" th:value="${seatLabels}">
+        <label>Card Number
+          <input type="text"
+                 id="cardNumber"
+                 placeholder="4242 4242 4242 4242"
+                 required
+                 inputmode="numeric"
+                 autocomplete="cc-number"
+                 maxlength="19"
+                 pattern="[0-9]{4} [0-9]{4} [0-9]{4} [0-9]{4}"
+                 title="Enter a valid 16-digit card number">
+        </label>
+        <label>Name on Card
+          <input type="text"
+                 id="cardName"
+                 placeholder="John Doe"
+                 required
+                 autocomplete="cc-name"
+                 maxlength="50"
+                 pattern="[A-Za-z][A-Za-z\\s.'-]{1,49}"
+                 title="Enter a valid cardholder name">
+        </label>
+        <div class="grid-2" style="gap: 1.25rem;">
+          <label>Expiry
+            <input type="text"
+                   id="cardExpiry"
+                   placeholder="MM/YY"
+                   required
+                   inputmode="numeric"
+                   autocomplete="cc-exp"
+                   maxlength="5"
+                   pattern="(0[1-9]|1[0-2])/[0-9]{2}"
+                   title="Enter expiry in MM/YY format">
+          </label>
+          <label>CVV
+            <input type="password"
+                   id="cardCvv"
+                   placeholder="123"
+                   required
+                   inputmode="numeric"
+                   autocomplete="cc-csc"
+                   maxlength="3"
+                   pattern="[0-9]{3}"
+                   title="Enter a valid 3-digit CVV">
+          </label>
+        </div>
+        <button class="btn payment-btn" type="submit">Pay & Confirm</button>
+      </form>
+    </section>
+  </section>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+<script>
+  (() => {
+    const paymentForm = document.getElementById('paymentForm');
+    const cardNumber = document.getElementById('cardNumber');
+    const cardExpiry = document.getElementById('cardExpiry');
+    const cardCvv = document.getElementById('cardCvv');
+
+    if (cardNumber) {
+      cardNumber.addEventListener('input', () => {
+        const digits = cardNumber.value.replace(/\D/g, '').slice(0, 16);
+        cardNumber.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+      });
+    }
+
+    if (cardExpiry) {
+      cardExpiry.addEventListener('input', () => {
+        const digits = cardExpiry.value.replace(/\D/g, '').slice(0, 4);
+        cardExpiry.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+        cardExpiry.setCustomValidity('');
+      });
+    }
+
+    if (cardCvv) {
+      cardCvv.addEventListener('input', () => {
+        cardCvv.value = cardCvv.value.replace(/\D/g, '').slice(0, 3);
+      });
+    }
+
+    if (paymentForm && cardExpiry) {
+      paymentForm.addEventListener('submit', (event) => {
+        const match = cardExpiry.value.match(/^(\d{2})\/(\d{2})$/);
+        if (!match) {
+          return;
+        }
+
+        const month = Number(match[1]);
+        const year = Number(`20${match[2]}`);
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1;
+        const currentYear = now.getFullYear();
+
+        if (year < currentYear || (year === currentYear && month < currentMonth)) {
+          event.preventDefault();
+          cardExpiry.setCustomValidity('Card expiry must be this month or later.');
+          cardExpiry.reportValidity();
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

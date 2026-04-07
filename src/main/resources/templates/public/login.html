@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieStore | Login</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container narrow">
+  <section class="auth-panel">
+    <h1>Login</h1>
+    <p class="panel-subtitle">Sign in to continue with bookings and dashboard access.</p>
+    <div class="alert success" th:if="${param.registered}">Registration completed. Please login.</div>
+    <div class="alert success" th:if="${param.passwordReset}">Password reset completed. Please login.</div>
+    <div class="alert error" th:if="${param.error}">Invalid username or password.</div>
+    <form method="post" action="/login" class="form auth-form">
+      <label>Username
+        <input type="text" name="username" required>
+      </label>
+      <label>Password
+        <div style="display: grid; gap: 0.75rem;">
+          <input type="password" name="password" id="loginPassword" required>
+          <label style="display: flex; align-items: center; gap: 0.5rem; text-transform: none; letter-spacing: 0; font-size: 0.95rem; font-weight: 500;">
+            <input type="checkbox" id="toggleLoginPassword" style="width: auto;">
+            <span>Show password</span>
+          </label>
+        </div>
+      </label>
+      <div class="auth-links">
+        <a href="/reset-password">Reset Password</a>
+        <a href="/register">Registration</a>
+      </div>
+      <button class="btn auth-btn" type="submit">Sign in</button>
+    </form>
+  </section>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+<script>
+  (() => {
+    const passwordInput = document.getElementById('loginPassword');
+    const toggle = document.getElementById('toggleLoginPassword');
+    if (!passwordInput || !toggle) {
+      return;
+    }
+
+    toggle.addEventListener('change', () => {
+      passwordInput.type = toggle.checked ? 'text' : 'password';
+    });
+  })();
+</script>
+</body>
+</html>
+
+

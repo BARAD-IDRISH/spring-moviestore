@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Verify OTP</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container narrow">
+  <section class="auth-panel">
+    <h1>Verify Sensitive Action</h1>
+    <p class="panel-subtitle">Enter the OTP sent to the SMTP mailbox before this admin action can continue.</p>
+    <div class="card" style="margin-bottom: 1rem;">
+      <p style="margin: 0.4rem 0;"><strong>SMTP mailbox:</strong> <span th:text="${smtpMailbox}"></span></p>
+      <p style="margin: 0.4rem 0;"><strong>Pending action:</strong> <span th:text="${pendingActionSummary}"></span></p>
+    </div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+    <div class="alert success" th:if="${success}" th:text="${success}"></div>
+    <form method="post" action="/admin/users/verify-otp" class="form auth-form">
+      <label>OTP
+        <input type="text" name="otp" required inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit OTP">
+      </label>
+      <button class="btn auth-btn" type="submit">Verify and Continue</button>
+    </form>
+    <form method="post" action="/admin/users/resend-otp" style="margin-top: 1rem;">
+      <button class="btn secondary" type="submit">Resend OTP</button>
+    </form>
+    <form method="post" action="/admin/users/cancel-otp" style="margin-top: 1rem;">
+      <button class="btn secondary" type="submit">Cancel</button>
+    </form>
+  </section>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+</body>
+</html>

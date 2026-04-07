@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="siteHeader" class="site-header">
+  <div class="container nav-row">
+    <a href="/" class="brand" style="display: flex; align-items: center; gap: 8px;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="8" cy="12" r="6" fill="#e50914"/>
+        <circle cx="16" cy="12" r="6" fill="#ffffff" fill-opacity="0.8"/>
+      </svg>
+      <span style="color: white; font-weight: 500;">Cine</span><span style="color: var(--text-secondary); font-weight: 400;">Book</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">Movies</a>
+      <a href="/cinemas">Cinemas</a>
+      <a th:if="${currentUser != null}" href="/mydashboard">Profile</a>
+      <a th:if="${isAdmin}" href="/admin/dashboard">Admin</a>
+    </nav>
+    <div class="nav-right">
+      <form method="get" action="/search" class="search-bar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" name="q" th:value="${searchQuery}" placeholder="Search movie..." aria-label="Search movie">
+        <button type="submit" class="btn secondary" style="margin-left: 0.5rem; padding: 0.45rem 0.9rem; font-size: 0.8rem;">Search</button>
+      </form>
+      <a href="/login" th:if="${currentUser == null}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Sign In</a>
+      <span th:if="${currentUser != null}" class="user-chip">
+        <img th:if="${currentUser.imageUrl}" th:src="${currentUser.imageUrl}" alt="avatar" class="avatar"/>
+        <img th:unless="${currentUser.imageUrl}" src="https://ui-avatars.com/api/?name=User&background=333&color=fff" alt="avatar" class="avatar"/>
+        <span th:text="${currentUser.username}">user</span>
+        <svg style="margin-left: 4px;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </span>
+      <form th:if="${currentUser != null}" method="post" action="/logout" class="inline-form">
+        <button type="submit" class="link-button" style="font-size: 0.85rem;">Logout</button>
+      </form>
+    </div>
+  </div>
+</header>
+</body>
+</html>

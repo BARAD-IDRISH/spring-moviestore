@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Showtimes</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <h1>Showtimes</h1>
+  <div th:if="${param.success}" class="alert success">
+    <strong>Success:</strong>
+    <span th:if="${param.success[0] == 'showtimeCreated'}">Showtime added successfully.</span>
+    <span th:if="${param.success[0] == 'showtimeDeleted'}">Showtime deleted successfully.</span>
+    <span th:unless="${param.success[0] == 'showtimeCreated' or param.success[0] == 'showtimeDeleted'}" th:text="${param.success[0]}"></span>
+  </div>
+  <div th:if="${param.error}" class="alert error">
+    <strong>Error:</strong>
+    <span th:if="${param.error[0] == 'movieNotFound'}">The selected movie could not be found.</span>
+    <span th:if="${param.error[0] == 'cinemaNotFound'}">The selected cinema could not be found.</span>
+    <span th:if="${param.error[0] == 'screenNotFound'}">The selected screen could not be found.</span>
+    <span th:if="${param.error[0] == 'invalidTicketPrice'}">Ticket prices must be zero or more.</span>
+    <span th:if="${param.error[0] == 'cinemaForbidden'}">You do not have permission to manage showtimes for that cinema.</span>
+    <span th:if="${param.error[0] == 'screenMismatch'}">The selected screen does not belong to the selected cinema.</span>
+    <span th:if="${param.error[0] == 'showtimeNotFound'}">The selected showtime could not be found.</span>
+    <span th:if="${param.error[0] == 'invalidRoute'}">That showtime action has invalid or missing parameters.</span>
+    <span th:if="${param.error[0] == 'routeNotFound'}">That admin showtimes page does not exist.</span>
+    <span th:unless="${param.error[0] == 'movieNotFound' or param.error[0] == 'cinemaNotFound' or param.error[0] == 'screenNotFound' or param.error[0] == 'invalidTicketPrice' or param.error[0] == 'cinemaForbidden' or param.error[0] == 'screenMismatch' or param.error[0] == 'showtimeNotFound' or param.error[0] == 'invalidRoute' or param.error[0] == 'routeNotFound'}" th:text="${param.error[0]}"></span>
+  </div>
+  <div class="card" style="margin-bottom: 2rem;">
+    <form method="post" action="/admin/showtimes" class="form grid-2" style="margin-bottom: 0;">
+      <label>Movie
+        <select name="movieId" required>
+          <option value="">Movie</option>
+          <option th:each="m : ${movies}"
+                  th:value="${m.id}"
+                  th:text="${(m.formatType != null && !#strings.isEmpty(m.formatType) ? m.formatType + ' - ' : '') + m.title}"></option>
+        </select>
+      </label>
+      <label>Cinema
+        <select name="cinemaId" id="cinemaId" required>
+          <option value="">Cinema</option>
+          <option th:each="c : ${cinemas}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+      </label>
+      <label>Screen
+        <select name="screenId" id="screenId" required>
+          <option value="">Screen</option>
+          <option th:each="s : ${screens}"
+                  th:value="${s.id}"
+                  th:attr="data-cinema-id=${s.cinema.id}"
+                  th:text="${s.cinema.name + ' - ' + s.name}"></option>
+        </select>
+      </label>
+      <label>Time
+        <input type="time" name="startAt" required>
+      </label>
+      <label>Start Date
+        <input type="date" name="startDate" required>
+      </label>
+      <label>End Date
+        <input type="date" name="endDate" required>
+      </label>
+      <label>Standard Ticket Price
+        <input type="number" name="ticketPrice" step="0.01" min="0" placeholder="Standard ticket price" required>
+      </label>
+      <label>Premium Ticket Price
+        <input type="number" name="premiumTicketPrice" step="0.01" min="0" placeholder="Premium ticket price">
+      </label>
+      <label>Gold Ticket Price
+        <input type="number" name="goldTicketPrice" step="0.01" min="0" placeholder="Gold ticket price">
+      </label>
+      <label>Silver Ticket Price
+        <input type="number" name="silverTicketPrice" step="0.01" min="0" placeholder="Silver ticket price">
+      </label>
+      <button class="btn" type="submit" style="grid-column: 1 / -1;">Add Showtime</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table"><thead><tr><th>Movie</th><th>Cinema</th><th>Screen</th><th>Time</th><th>Range</th><th>Standard</th><th>Premium</th><th>Gold</th><th>Silver</th><th></th></tr></thead><tbody>
+    <tr th:each="s : ${showtimes}">
+      <td th:text="${(s.movie.formatType != null && !#strings.isEmpty(s.movie.formatType) ? s.movie.formatType + ' - ' : '') + s.movie.title}"></td><td th:text="${s.cinema.name}"></td><td th:text="${s.screen != null ? s.screen.name : 'TBA'}"></td><td th:text="${s.startAt}"></td>
+      <td><span th:text="${s.startDate}"></span> - <span th:text="${s.endDate}"></span></td>
+      <td th:text="${s.ticketPrice != null ? '$' + s.ticketPrice : 'TBA'}"></td>
+      <td th:text="${s.premiumTicketPrice != null ? '$' + s.premiumTicketPrice : '-'}"></td>
+      <td th:text="${s.goldTicketPrice != null ? '$' + s.goldTicketPrice : '-'}"></td>
+      <td th:text="${s.silverTicketPrice != null ? '$' + s.silverTicketPrice : '-'}"></td>
+      <td><form method="post" th:action="@{/admin/showtimes/{id}/delete(id=${s.id})}"><button class="btn danger" type="submit" style="padding: 0.4rem 0.8rem;">Delete</button></form></td>
+    </tr>
+    </tbody></table>
+  </div>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+<script>
+  (() => {
+    const cinemaSelect = document.getElementById('cinemaId');
+    const screenSelect = document.getElementById('screenId');
+    if (!cinemaSelect || !screenSelect) {
+      return;
+    }
+
+    const screenOptions = Array.from(screenSelect.querySelectorAll('option[data-cinema-id]'));
+
+    function filterScreens() {
+      const selectedCinemaId = cinemaSelect.value;
+      screenSelect.value = '';
+      screenSelect.disabled = !selectedCinemaId;
+
+      screenOptions.forEach((option) => {
+        const belongsToCinema = option.dataset.cinemaId === selectedCinemaId;
+        option.hidden = !belongsToCinema;
+      });
+    }
+
+    filterScreens();
+    cinemaSelect.addEventListener('change', filterScreens);
+  })();
+</script>
+</body>
+</html>

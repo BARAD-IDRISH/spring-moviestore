@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Cinemas</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <h1>Cinemas</h1>
+  <div th:if="${param.success}" class="alert success">
+    <strong>Success:</strong>
+    <span th:if="${param.success[0] == 'cinemaCreated'}">Cinema added successfully.</span>
+    <span th:if="${param.success[0] == 'cinemaDeleted'}">Cinema deleted successfully.</span>
+    <span th:unless="${param.success[0] == 'cinemaCreated' or param.success[0] == 'cinemaDeleted'}" th:text="${param.success[0]}"></span>
+  </div>
+  <div th:if="${param.error}" class="alert error">
+    <strong>Error:</strong>
+    <span th:if="${param.error[0] == 'cinemaDeleteFailed'}">Cinema could not be deleted because dependent records still exist or the server code is outdated.</span>
+    <span th:if="${param.error[0] == 'cinemaNotFound'}">The selected cinema could not be found.</span>
+    <span th:if="${param.error[0] == 'forbidden'}">You do not have permission to manage that cinema.</span>
+    <span th:if="${param.error[0] == 'invalidRoute'}">That cinema action has invalid or missing parameters.</span>
+    <span th:if="${param.error[0] == 'routeNotFound'}">That admin cinema page does not exist.</span>
+    <span th:unless="${param.error[0] == 'cinemaDeleteFailed' or param.error[0] == 'cinemaNotFound' or param.error[0] == 'forbidden' or param.error[0] == 'invalidRoute' or param.error[0] == 'routeNotFound'}" th:text="${param.error[0]}"></span>
+  </div>
+  <div class="card" style="margin-bottom: 2rem;">
+    <form method="post" action="/admin/cinemas" class="form grid-2" style="margin-bottom: 0;">
+      <label>Cinema Name
+        <input name="name" placeholder="Cinema name" required>
+      </label>
+      <label>City
+        <input name="city" placeholder="City" required>
+      </label>
+      <label>Address
+        <input name="address" placeholder="Address" required>
+      </label>
+      <label>Pin Code
+        <input name="pinCode" placeholder="Pin code" required>
+      </label>
+      <button class="btn" type="submit" style="grid-column: 1 / -1;">Add Cinema</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Image</th><th>Name</th><th>City</th><th>Address</th><th>Pin Code</th><th>Upload</th><th></th></tr></thead>
+      <tbody>
+      <tr th:each="cinema : ${cinemas}">
+        <td>
+          <img th:if="${cinema.image}" th:src="${cinema.image}" class="table-image" alt="cinema"/>
+          <span th:unless="${cinema.image}">No image</span>
+        </td>
+        <td th:text="${cinema.name}"></td><td th:text="${cinema.city}"></td><td th:text="${cinema.address}"></td><td th:text="${cinema.pinCode}"></td>
+        <td>
+          <form method="post" th:action="@{/admin/cinemas/{id}/image(id=${cinema.id})}" enctype="multipart/form-data" class="inline-form">
+            <input type="file" name="file" accept="image/*" required>
+            <button class="btn secondary" type="submit" style="padding: 0.4rem 0.8rem;">Upload</button>
+          </form>
+        </td>
+        <td><form method="post" th:action="@{/admin/cinemas/{id}/delete(id=${cinema.id})}"><button class="btn danger" type="submit" style="padding: 0.4rem 0.8rem;">Delete</button></form></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+</body>
+</html>

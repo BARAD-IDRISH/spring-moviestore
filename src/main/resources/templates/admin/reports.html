@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Financial Reports</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <h1>Financial Reports</h1>
+  <div th:if="${param.success}" class="alert success">
+    <strong>Success:</strong>
+    <span th:if="${param.success[0] == 'reportSent'}">Financial report sent successfully to your registered email.</span>
+    <span th:unless="${param.success[0] == 'reportSent'}" th:text="${param.success[0]}"></span>
+  </div>
+  <div th:if="${param.error}" class="alert error">
+    <strong>Error:</strong>
+    <span th:text="${param.error[0]}"></span>
+  </div>
+
+  <div class="card" style="margin-bottom: 2rem;">
+    <form method="post" action="/admin/reports/send" class="form grid-2" style="margin-bottom: 0;">
+      <label>Send To
+        <input type="email" th:value="${reportRecipient}" disabled>
+      </label>
+      <label>Report Type
+        <select id="reportType" name="reportType" required>
+          <option value="">Select report type</option>
+          <option value="day">By Day</option>
+          <option value="month">By Month</option>
+          <option value="movie">By Movie</option>
+          <option value="cinema">By Cinema</option>
+          <option value="show">By Show</option>
+        </select>
+      </label>
+
+      <label id="dayField" style="display: none;">Day
+        <input type="date" name="reportDate">
+      </label>
+
+      <label id="monthField" style="display: none;">Month
+        <input type="month" name="reportMonth">
+      </label>
+
+      <label id="movieField" style="display: none;">Movie
+        <select name="movieId">
+          <option value="">Select movie</option>
+          <option th:each="movie : ${movies}" th:value="${movie.id}" th:text="${movie.title}"></option>
+        </select>
+      </label>
+
+      <label id="cinemaField" style="display: none;">Cinema
+        <select name="cinemaId">
+          <option value="">Select cinema</option>
+          <option th:each="cinema : ${cinemas}" th:value="${cinema.id}" th:text="${cinema.name + ' - ' + cinema.city}"></option>
+        </select>
+      </label>
+
+      <label id="showField" style="display: none; grid-column: 1 / -1;">Show
+        <select name="showtimeId">
+          <option value="">Select show</option>
+          <option th:each="showtime : ${showtimes}"
+                  th:value="${showtime.id}"
+                  th:text="${showtime.movie.title + ' - ' + showtime.cinema.name + ' - ' + (showtime.screen != null ? showtime.screen.name : 'TBA') + ' - ' + showtime.startAt + ' (' + showtime.startDate + ' to ' + showtime.endDate + ')'}"></option>
+        </select>
+      </label>
+
+      <button class="btn" type="submit" style="grid-column: 1 / -1;">Send Financial Report</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top: 0;">What gets emailed</h3>
+    <p class="text-muted">Day, month, movie, and cinema reports include booking count, ticket count, grouped revenue, and customer summary. The show report also includes customer name, username, email, phone, seats, and revenue for each reservation.</p>
+  </div>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+<script>
+  (() => {
+    const reportType = document.getElementById('reportType');
+    const fields = {
+      day: document.getElementById('dayField'),
+      month: document.getElementById('monthField'),
+      movie: document.getElementById('movieField'),
+      cinema: document.getElementById('cinemaField'),
+      show: document.getElementById('showField')
+    };
+
+    if (!reportType) {
+      return;
+    }
+
+    function updateFields() {
+      Object.values(fields).forEach((field) => {
+        if (!field) {
+          return;
+        }
+        field.style.display = 'none';
+        const input = field.querySelector('input, select');
+        if (input) {
+          input.required = false;
+        }
+      });
+
+      const activeField = fields[reportType.value];
+      if (!activeField) {
+        return;
+      }
+
+      activeField.style.display = '';
+      const activeInput = activeField.querySelector('input, select');
+      if (activeInput) {
+        activeInput.required = true;
+      }
+    }
+
+    updateFields();
+    reportType.addEventListener('change', updateFields);
+  })();
+</script>
+</body>
+</html>

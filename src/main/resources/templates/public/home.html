@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieStore | Home</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+<div class="section-header">
+    <h1>Now Showing<span class="text-accent">.</span></h1>
+    <form method="get" action="/" class="filters">
+      <details class="filter-panel">
+        <summary class="filter-panel-toggle">
+          <span>Genre</span>
+          <span class="filter-count" th:if="${!#lists.isEmpty(selectedGenres)}" th:text="${#lists.size(selectedGenres)}"></span>
+        </summary>
+        <div class="filter-panel-body genre-scroll">
+          <label class="filter-check" th:each="genreOption : ${genreOptions}">
+            <input type="checkbox" name="genre" th:value="${genreOption}" th:checked="${selectedGenres != null and #lists.contains(selectedGenres, genreOption)}">
+            <span th:text="${genreOption}"></span>
+          </label>
+        </div>
+      </details>
+      <select name="language" class="filter-select">
+        <option value="">Language</option>
+        <option th:each="languageOption : ${languageOptions}"
+                th:value="${languageOption}"
+                th:selected="${selectedLanguage == languageOption}"
+                th:text="${languageOption}"></option>
+      </select>
+      <input type="text" name="city" class="filter-select"
+             placeholder="City"
+             th:value="${selectedCity}">
+      <select name="format" class="filter-select">
+        <option value="">Format</option>
+        <option th:each="formatOption : ${formatOptions}"
+                th:value="${formatOption}"
+                th:selected="${selectedFormat == formatOption}"
+                th:text="${formatOption}"></option>
+      </select>
+      <button type="submit" class="filter-btn">Apply</button>
+      <a href="/" class="filter-btn secondary-filter">Clear</a>
+    </form>
+  </div>
+
+  <div class="grid cards">
+    <article class="card" th:each="movie : ${nowShowing}">
+      <div class="poster-container" th:onclick="'window.location.href=\'/movie/' + ${movie.id} + '\''">
+        <img th:if="${movie.image}" th:src="${movie.image}" alt="poster" class="poster"/>
+        <div class="poster placeholder" th:unless="${movie.image}">No image</div>
+      </div>
+      <div class="card-content">
+        <h3 th:text="${#strings.toUpperCase(movie.title)}">MOVIE</h3>
+        <p class="movie-meta"><span th:text="${movie.genre}"></span> | <span th:text="${movie.language}"></span> | <span th:text="${movie.formatType}"></span> | 2h 32m</p>
+        <div class="movie-rating">
+          <svg style="color: #fbbf24; margin-right: 4px;" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <strong>4.8</strong> <span class="votes">/ 88k votes</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn flex-1" style="font-size: 0.8rem; letter-spacing: 0.5px; padding: 0.6rem;" th:href="@{/movie/{id}(id=${movie.id}, city=${selectedCity})}">VIEW DETAILS</a>
+          <a class="btn secondary sm icon-btn" th:href="@{/book/{id}(id=${movie.id}, city=${selectedCity})}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"></path><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+          </a>
+        </div>
+      </div>
+    </article>
+  </div>
+  <div th:if="${selectedCity != null and !selectedCity.isBlank() and #lists.isEmpty(nowShowing)}" class="alert error" style="margin-top: 1.5rem;">
+    No now showing movies found for that city.
+  </div>
+
+  <div class="section-header" style="margin-top: 4rem;">
+    <h1>Coming Soon<span class="text-accent">.</span></h1>
+  </div>
+  <div class="grid cards">
+    <article class="card" th:each="movie : ${comingSoon}">
+      <div class="poster-container" th:onclick="'window.location.href=\'/movie/' + ${movie.id} + '\''">
+        <img th:if="${movie.image}" th:src="${movie.image}" alt="poster" class="poster"/>
+        <div class="poster placeholder" th:unless="${movie.image}">No image</div>
+      </div>
+      <div class="card-content">
+        <h3 th:text="${#strings.toUpperCase(movie.title)}">MOVIE</h3>
+        <p class="movie-meta text-accent"><strong th:text="${movie.releaseDate}"></strong></p>
+        <p class="movie-meta"><span th:text="${movie.genre}"></span> | <span th:text="${movie.language}"></span> | <span th:text="${movie.formatType}"></span></p>
+        <div class="card-actions">
+          <a class="btn secondary flex-1" style="font-size: 0.8rem; letter-spacing: 0.5px; padding: 0.6rem;" th:href="@{/movie/{id}(id=${movie.id})}">VIEW DETAILS</a>
+        </div>
+      </div>
+    </article>
+  </div>
+  <div th:if="${selectedCity != null and !selectedCity.isBlank() and #lists.isEmpty(comingSoon)}" class="alert error" style="margin-top: 1.5rem;">
+    No coming soon movies found for that city.
+  </div>
+
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+</body>
+</html>
+
+

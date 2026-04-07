@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieStore | Search</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+<main class="container">
+  <div class="section-header">
+    <h1>Search Results</h1>
+  </div>
+
+  <div th:if="${searchError}" class="alert error">
+    <strong>Error:</strong> <span th:text="${searchError}"></span>
+  </div>
+
+  <p th:if="${searchQuery != null and !searchQuery.isBlank()}">
+    Results for <strong th:text="${searchQuery}"></strong>
+  </p>
+
+  <section style="margin-top: 1.5rem;">
+    <h2>Movies</h2>
+    <div th:if="${#lists.isEmpty(movies)}" class="alert error">No movies found with that name.</div>
+    <div th:unless="${#lists.isEmpty(movies)}" class="grid cards">
+      <article class="card" th:each="movie : ${movies}">
+        <div class="poster-container">
+          <img th:if="${movie.image}" th:src="${movie.image}" alt="poster" class="poster"/>
+          <div class="poster placeholder" th:unless="${movie.image}">No image</div>
+        </div>
+        <div class="card-content">
+          <h3 th:text="${movie.title}">Movie</h3>
+          <p><strong>Genre:</strong> <span th:text="${movie.genre}"></span></p>
+          <p><strong>Language:</strong> <span th:text="${movie.language}"></span></p>
+          <a class="btn" th:href="@{/movie/{id}(id=${movie.id})}">View Details</a>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+</body>
+</html>
